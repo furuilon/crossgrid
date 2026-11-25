@@ -1205,6 +1205,26 @@ except ImportError:
             result["locations"][0]["physicalLocation"]["region"]["startLine"], 2
         )
 
+    def test_sarif_encodes_relative_paths_with_reserved_and_unicode_characters(
+        self,
+    ) -> None:
+        path = "src/示例 #10%25.py"
+        self.write(path, 'def read_config():\n    return open("settings.ini")\n')
+        report = scan_project(self.root)
+        finding = next(
+            item for item in report["findings"] if item["rule_id"] == "CG201"
+        )
+        self.assertEqual(finding["file"], path)
+        result = next(
+            row
+            for row in render_sarif(report)["runs"][0]["results"]
+            if row["ruleId"] == "CG201"
+        )
+        self.assertEqual(
+            result["locations"][0]["physicalLocation"]["artifactLocation"]["uri"],
+            "src/%E7%A4%BA%E4%BE%8B%20%2310%2525.py",
+        )
+
     def test_cli_writes_html_json_sarif_and_applies_exit_threshold(self) -> None:
         from crossgrid.cli import run
 

@@ -21,7 +21,7 @@
 ## Test coverage and verification status
 
 - The suite covers declared OS classifiers from `pyproject.toml` and `setup.cfg`, precedence and dynamic metadata limits, bounded interpolation work/output and classifier-file references, explicit workflow runners, simple matrix extraction, platform skip markers, bounded source rules, malformed inputs, report escaping, current SARIF tool version, CLI paths, and exit thresholds. Regression cases verify that oversized, unsupported, or unrecognized runner matrices remain **unknown** instead of becoming false missing-runner claims; classifier references cannot amplify interpolation work/output without limit, alias report outputs, or block on non-regular files; and existing or concurrently created output files are not silently replaced.
-- The hosted workflow tests Python 3.11–3.14 on Windows, macOS and Ubuntu. See the [Actions page](https://github.com/furuilon/crossgrid/actions/workflows/tests.yml) for results associated with each commit. The standalone current sdist has not been independently inspected, and the project is not published to PyPI.
+- The hosted workflow tests Python 3.11–3.14 on Windows, macOS and Ubuntu. See the [Actions page](https://github.com/furuilon/crossgrid/actions/workflows/tests.yml) for results associated with each commit. The project has not been published to PyPI.
 - Automated fixtures do not establish scanner accuracy on every real repository. Generated reports have not been visually inspected in a browser; actual repository accuracy and user acceptance remain outside these automated checks.
 
 ## Risks

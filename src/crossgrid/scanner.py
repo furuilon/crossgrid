@@ -16,6 +16,7 @@ import tomllib
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote_from_bytes
 
 import yaml
 
@@ -1928,7 +1929,9 @@ def render_sarif(report: dict) -> dict:
                 "locations": [
                     {
                         "physicalLocation": {
-                            "artifactLocation": {"uri": item["file"]},
+                            "artifactLocation": {
+                                "uri": quote_from_bytes(os.fsencode(item["file"]))
+                            },
                             "region": {
                                 "startLine": item["line"],
                                 "startColumn": item["column"],

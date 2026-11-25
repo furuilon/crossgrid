@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 — development snapshot (unreleased)
+
+- Encode source-file locations in SARIF as relative URIs. Names containing spaces, non-ASCII characters, percent signs or fragment delimiters now resolve to the original file. Plain-text, JSON and HTML reports retain human-readable paths.
+- Include the bilingual documentation and project references in the source distribution.
+
 ## 0.2.0 — development snapshot (unreleased)
 
 - Read bounded setuptools `setup.cfg` classifiers—including comma lists, the legacy alias, interpolation capped by 1 MiB output, 10 levels, 4,096 references and 4 Mi characters processed, and safe `file:` references—when no static project or Poetry classifiers take precedence.
