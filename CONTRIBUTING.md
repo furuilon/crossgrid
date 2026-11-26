@@ -12,3 +12,9 @@ CrossGrid favors explainable review signals over broad, noisy rule counts.
 - Do not execute scanned code or install repository dependencies.
 
 Run `python -m unittest discover -s tests -v` with `PYTHONPATH=src` before proposing changes.
+
+## Reporting a problem
+
+For a rule or coverage report, share a minimal source file or workflow, the rule ID, and the location you expected. For SARIF, include the reader's name and version.
+
+Update the examples in `docs/i18n/` when a flag or report format changes.

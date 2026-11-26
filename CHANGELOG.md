@@ -2,6 +2,9 @@
 
 ## 0.2.1 — development snapshot (unreleased)
 
+- Use Unicode code-point columns in SARIF and keep string separators on the correct source line.
+- Distinguish package-relative imports from platform modules and handle redirected console output.
+- Include localized guides in source archives and check the installed distributions in CI.
 - Encode source-file locations in SARIF as relative URIs. Names containing spaces, non-ASCII characters, percent signs or fragment delimiters now resolve to the original file. Plain-text, JSON and HTML reports retain human-readable paths.
 - Include the bilingual documentation and project references in the source distribution.
 

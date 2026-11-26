@@ -6,11 +6,11 @@ CrossGrid connects four kinds of evidence in a Python repository: operating syst
 
 CrossGrid is static analysis. It does not execute your project on Windows, Linux or macOS, and a clean report is not proof of portability.
 
-The hosted workflow runs Python 3.11–3.14 tests on Windows, macOS and Ubuntu. Check the [Actions page](https://github.com/furuilon/crossgrid/actions/workflows/tests.yml) for results associated with a specific commit. Automated tests do not establish scanner accuracy on every real repository; generated reports have not been reviewed in a browser viewport.
-
 The current package version is a **0.2.1 development snapshot** and is not published to PyPI. SARIF reports read the tool version from the package version.
 
-[简体中文](README.zh-CN.md) · [Architecture](ARCHITECTURE.md) · [Project specification](PROJECT_SPEC.md) · [Technical overview](TECHNICAL_INNOVATION.md) · [Changelog](CHANGELOG.md)
+[简体中文](README.zh-CN.md) · [繁體中文](docs/i18n/README.zh-TW.md) · [日本語](docs/i18n/README.ja.md) · [한국어](docs/i18n/README.ko.md) · [Español](docs/i18n/README.es.md) · [Português (Brasil)](docs/i18n/README.pt-BR.md) · [Français](docs/i18n/README.fr.md) · [Deutsch](docs/i18n/README.de.md) · [Русский](docs/i18n/README.ru.md)
+
+[Architecture](ARCHITECTURE.md) · [Project specification](PROJECT_SPEC.md) · [Technical overview](TECHNICAL_INNOVATION.md) · [Changelog](CHANGELOG.md)
 
 ## Install
 
@@ -62,7 +62,7 @@ The rules are conservative and incomplete. Every finding includes confidence, so
 
 ## Related work
 
-[CrossPortability](https://github.com/neelpatel-png/crossportability)'s public README describes AST checks for Python OS-specific paths, APIs/commands, imports and environment variables. [PSASpotter](https://github.com/ricardojob/PSASpotter) and its [research paper](https://arxiv.org/abs/2607.17462) analyze platform-specific APIs and defensive guards. The [PyCrossCheck PyPI page](https://pypi.org/project/pycrosscheck/) also advertises Windows/Linux/macOS compatibility checks, 56+ rules, CLI/JSON output and a Bandit plugin; this is direct overlap in static source analysis. Its listed GitHub source URL is a placeholder and currently returns 404, so this records its public claims without validating implementation or rule coverage. CrossGrid focuses on reporting the consistency between declared OS support and explicit GitHub Actions test runners, with simple skip markers and limited source signals; it does not claim to be the only or most complete compatibility checker.
+CrossPortability, PSASpotter and PyCrossCheck also look for platform-specific Python code. CrossGrid also puts declared OS support and visible test runners in the same report. [CrossPortability](https://github.com/neelpatel-png/crossportability) · [PSASpotter](https://github.com/ricardojob/PSASpotter) · [PyCrossCheck](https://pypi.org/project/pycrosscheck/)
 
 ### Rule sources and curation
 

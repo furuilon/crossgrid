@@ -1,1 +1,2 @@
 include README.en.md README.zh-CN.md ARCHITECTURE.md CHANGELOG.md CONTRIBUTING.md PROJECT_SPEC.md TECHNICAL_INNOVATION.md
+recursive-include docs/i18n README.*.md

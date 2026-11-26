@@ -3,6 +3,9 @@ from __future__ import annotations
 import tempfile
 import unittest
 import json
+import os
+import subprocess
+import sys
 from argparse import Namespace
 from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
@@ -1224,6 +1227,42 @@ except ImportError:
             result["locations"][0]["physicalLocation"]["artifactLocation"]["uri"],
             "src/%E7%A4%BA%E4%BE%8B%20%2310%2525.py",
         )
+
+    def test_sarif_column_counts_code_points_on_python_source_lines(self) -> None:
+        source = 'message = "\U0001f331\u2028"; open("settings.ini")\n'
+        self.write("fixture.py", source)
+        report = scan_project(self.root)
+        run = render_sarif(report)["runs"][0]
+        self.assertEqual(run["columnKind"], "unicodeCodePoints")
+        row = next(item for item in run["results"] if item["ruleId"] == "CG201")
+        region = row["locations"][0]["physicalLocation"]["region"]
+        self.assertEqual(
+            region, {"startLine": 1, "startColumn": source.index("open") + 1}
+        )
+
+    def test_relative_imports_are_separate_from_platform_modules(self) -> None:
+        self.write(
+            "fixture.py",
+            "import sys\nfrom .pwd import name\n"
+            "if sys.platform == 'win32':\n    import winreg\n",
+        )
+        report = scan_project(self.root)
+        imports = [row for row in report["findings"] if row["rule_id"] == "CG101"]
+        self.assertEqual([row["subject"] for row in imports], ["winreg"])
+        self.assertIn("platform check", imports[0]["evidence"])
+
+    def test_redirected_output_keeps_success_with_unicode_filenames(self) -> None:
+        self.write("设置.py", 'open("settings.ini")\n')
+        result = subprocess.run(
+            [sys.executable, "-m", "crossgrid.cli", str(self.root)],
+            env={**os.environ, "PYTHONIOENCODING": "cp1252"},
+            capture_output=True,
+            text=True,
+            encoding="cp1252",
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("CG201", result.stdout)
 
     def test_cli_writes_html_json_sarif_and_applies_exit_threshold(self) -> None:
         from crossgrid.cli import run

@@ -6,11 +6,11 @@ CrossGrid 将 Python 仓库里的四类证据放在一起查看：`pyproject.tom
 
 CrossGrid 做静态分析，不会替你在 Windows、Linux 或 macOS 上运行项目。没有发现问题也不等于已证明可移植。
 
-托管工作流会在 Windows、macOS、Ubuntu 上运行 Python 3.11–3.14 测试。请查看 [Actions 页面](https://github.com/furuilon/crossgrid/actions/workflows/tests.yml)核对具体提交的结果。自动化测试不能证明扫描器对每个真实仓库都准确；生成报告也尚未经过浏览器视口检查。
-
 当前包版本为 **0.2.1 开发快照**，尚未发布到 PyPI。SARIF 工具版本会从包版本读取。
 
-English version：[README.md](README.md) · [项目规格](PROJECT_SPEC.md) · [技术机制](TECHNICAL_INNOVATION.md) · [架构](ARCHITECTURE.md) · [版本记录](CHANGELOG.md)
+[English](README.md) · [繁體中文](docs/i18n/README.zh-TW.md) · [日本語](docs/i18n/README.ja.md) · [한국어](docs/i18n/README.ko.md) · [Español](docs/i18n/README.es.md) · [Português (Brasil)](docs/i18n/README.pt-BR.md) · [Français](docs/i18n/README.fr.md) · [Deutsch](docs/i18n/README.de.md) · [Русский](docs/i18n/README.ru.md)
+
+[项目规格](PROJECT_SPEC.md) · [技术机制](TECHNICAL_INNOVATION.md) · [架构](ARCHITECTURE.md) · [版本记录](CHANGELOG.md)
 
 ## 安装
 
@@ -60,7 +60,7 @@ crossgrid . --platform windows --platform linux
 
 ## 相关工作
 
-[CrossPortability](https://github.com/neelpatel-png/crossportability) 的公开 README 描述了对 Python 平台专属路径、API/命令、导入和环境变量的 AST 检查；[PSASpotter](https://github.com/ricardojob/PSASpotter) 及其[研究论文](https://arxiv.org/abs/2607.17462)分析平台专属 API 和防护条件。[PyCrossCheck 在 PyPI 上的项目页](https://pypi.org/project/pycrosscheck/)也自述提供 Windows、Linux、macOS 兼容性检查、56+ 项规则、CLI/JSON 输出和 Bandit 插件，这是直接的源码静态检查重叠。其页面中的 GitHub 源码链接仍是占位地址，当前链接返回 404，因此这里仅记录其公开描述，未验证其实现或规则覆盖范围。CrossGrid 聚焦于把声明支持的 OS 与明确写出的 GitHub Actions 测试 runner、简单测试跳过标记和有限源码线索放在同一覆盖报告里；不宣称它是唯一或更完整的兼容性检查器。
+CrossPortability、PSASpotter 和 PyCrossCheck 也检查 Python 代码中的平台相关用法。CrossGrid 将项目声明的支持范围和可见的测试运行器放在同一份报告中。 [CrossPortability](https://github.com/neelpatel-png/crossportability) · [PSASpotter](https://github.com/ricardojob/PSASpotter) · [PyCrossCheck](https://pypi.org/project/pycrosscheck/)
 
 ### 规则来源与整理方式
 

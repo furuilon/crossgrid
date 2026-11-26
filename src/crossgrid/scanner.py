@@ -1181,11 +1181,10 @@ def _node_text(node: ast.AST, source: str) -> str:
     return ast.get_source_segment(source, node) or ""
 
 
-def _ast_column(source: str, node: ast.AST) -> int:
+def _ast_column(lines: list[str], node: ast.AST) -> int:
     """Convert Python AST's UTF-8 byte offset to a 1-based character column."""
     line_number = getattr(node, "lineno", 0)
     byte_column = getattr(node, "col_offset", 0)
-    lines = source.splitlines()
     if not 1 <= line_number <= len(lines):
         return byte_column + 1
     prefix = (
@@ -1352,7 +1351,7 @@ def _walk_with_ancestors(tree: ast.AST):
 def _module_imports(node: ast.AST) -> list[str]:
     if isinstance(node, ast.Import):
         return [alias.name.split(".")[0] for alias in node.names]
-    if isinstance(node, ast.ImportFrom) and node.module:
+    if isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
         return [node.module.split(".")[0]]
     return []
 
@@ -1408,6 +1407,8 @@ def _scan_python(path: Path, root: Path) -> tuple[list[Finding], list[dict]]:
             )
         ], []
 
+    # Python source lines break only at LF, CRLF or CR, including inside strings.
+    lines = source.replace("\r\n", "\n").replace("\r", "\n").split("\n")
     modules, names = _alias_maps(tree)
     path_instances = _path_instance_names(tree, modules, names)
     findings: list[Finding] = []
@@ -1424,10 +1425,10 @@ def _scan_python(path: Path, root: Path) -> tuple[list[Finding], list[dict]]:
                             "high" if not guarded else "review",
                             relative,
                             node.lineno,
-                            _ast_column(source, node),
+                            _ast_column(lines, node),
                             module,
                             "Platform-specific module import; review its availability and fallback on declared target OSes.",
-                            "Import appears inside an ImportError guard."
+                            "A surrounding platform check or import fallback was found."
                             if guarded
                             else "No nearby platform guard or import fallback was identified.",
                         )
@@ -1443,7 +1444,7 @@ def _scan_python(path: Path, root: Path) -> tuple[list[Finding], list[dict]]:
                         "high" if not guarded else "review",
                         relative,
                         node.lineno,
-                        _ast_column(source, node),
+                        _ast_column(lines, node),
                         called,
                         "Platform-specific API call; confirm it is available or guarded on every declared OS.",
                         "An OS-related if guard was found in an ancestor."
@@ -1502,7 +1503,7 @@ def _scan_python(path: Path, root: Path) -> tuple[list[Finding], list[dict]]:
                             "medium",
                             relative,
                             node.lineno,
-                            _ast_column(source, node),
+                            _ast_column(lines, node),
                             open_api,
                             "Text file open() has no explicit encoding; platform defaults can differ.",
                             "Recognized built-in, io, and pathlib open APIs; dynamic modes or encodings supplied through **kwargs may be missed.",
@@ -1524,7 +1525,7 @@ def _scan_python(path: Path, root: Path) -> tuple[list[Finding], list[dict]]:
                         "medium",
                         relative,
                         node.lineno,
-                        _ast_column(source, node),
+                        _ast_column(lines, node),
                         called,
                         "Shell execution can vary between cmd.exe and POSIX shells; review commands and prefer argument lists where possible.",
                         "Static analysis cannot determine whether the command is portable.",
@@ -1538,7 +1539,7 @@ def _scan_python(path: Path, root: Path) -> tuple[list[Finding], list[dict]]:
                         "low",
                         relative,
                         node.lineno,
-                        _ast_column(source, node),
+                        _ast_column(lines, node),
                         called,
                         "Temporary-file reopen/locking behavior differs across platforms; review tests that reopen this path before close.",
                         "Potential Windows file-locking risk; no reopen behavior is inferred.",
@@ -1555,7 +1556,7 @@ def _scan_python(path: Path, root: Path) -> tuple[list[Finding], list[dict]]:
                         "high" if not guarded else "review",
                         relative,
                         node.lineno,
-                        _ast_column(source, node),
+                        _ast_column(lines, node),
                         called,
                         "Platform-specific signal constant; confirm availability or guard it on every declared OS.",
                         "An OS-related if guard was found in an ancestor."
@@ -1603,7 +1604,7 @@ def _scan_python(path: Path, root: Path) -> tuple[list[Finding], list[dict]]:
                                 "medium",
                                 relative,
                                 decorator.lineno,
-                                _ast_column(source, decorator),
+                                _ast_column(lines, decorator),
                                 getattr(node, "name", "test"),
                                 "Test has an explicit platform-related skip condition.",
                                 f"Detected target platform(s): {', '.join(platforms)}. Condition is shown as source text only.",
@@ -1958,6 +1959,7 @@ def render_sarif(report: dict) -> dict:
                         "rules": [{"id": rule_id} for rule_id in rule_ids],
                     }
                 },
+                "columnKind": "unicodeCodePoints",
                 "results": results,
             }
         ],
@@ -2033,9 +2035,9 @@ header{{display:flex;justify-content:space-between;align-items:center;border-top
 @media(prefers-color-scheme:dark){{:root{{--night:#091d26;--ink:#dce9e5;--paper:#0e1b20;--panel:#17292e;--line:#334a4f;--muted:#a0b4b2;--sea:#35d3c6;--sea-dark:#70ded2;--orange:#f29670}}.limits{{background:#203239}}th{{background:var(--night)}}}}
 @media(prefers-reduced-motion:reduce){{*,*::before,*::after{{scroll-behavior:auto!important;transition:none!important}}}}
 </style></head><body><main class="layout"><header><div class="brand"><b>CG</b> CrossGrid · Python OS coverage</div><div class="scope">SCOPE: {html.escape(report["scope_source"])} · FILES: {summary["python_files"]}</div></header>
-<section class="intro"><div><div class="kicker">Repository portability review</div><h1>Support is a matrix.<br>Make the gaps visible.</h1><p>This report connects declared operating systems to explicit test runners, platform skips and source review signals. It does not execute the project on other operating systems.</p></div><div class="score"><strong>{summary["findings"]:02d}</strong><span>review signals · {summary["warnings"]} warnings · {summary["reviews"]} cautions</span></div></section>
-<section><div class="section-bar"><h2>Support coverage</h2><p>runner evidence ≠ successful test execution</p></div><div class="grid">{cards}</div></section>
-<section class="findings"><div class="section-bar"><h2>Evidence register</h2><p>{summary["test_ci_platforms"] and html.escape(", ".join(summary["test_ci_platforms"])) or "NO TEST OS DETECTED"}</p></div><div class="toolbar"><label>Filter this report<input id="filter" type="search" placeholder="rule, path, API, or message" aria-label="Filter report findings"></label><span class="counter">{summary["findings"]} finding(s)</span></div>
+<section class="intro"><div><div class="kicker">Repository portability review</div><h1>Operating system support</h1><p>This report connects declared operating systems to explicit test runners, platform skips and source review signals. It does not execute the project on other operating systems.</p></div><div class="score"><strong>{summary["findings"]:02d}</strong><span>review signals · {summary["warnings"]} warnings · {summary["reviews"]} cautions</span></div></section>
+<section><div class="section-bar"><h2>Support coverage</h2><p>Runner labels come from workflow files.</p></div><div class="grid">{cards}</div></section>
+<section class="findings"><div class="section-bar"><h2>Findings</h2><p>{summary["test_ci_platforms"] and html.escape(", ".join(summary["test_ci_platforms"])) or "NO TEST OS DETECTED"}</p></div><div class="toolbar"><label>Filter this report<input id="filter" type="search" placeholder="rule, path, API, or message" aria-label="Filter report findings"></label><span class="counter">{summary["findings"]} finding(s)</span></div>
 <div class="table-box"><table><thead><tr><th>Kind</th><th>Rule</th><th>Signal and evidence</th><th>Location</th><th>Confidence</th></tr></thead><tbody id="findings">{finding_rows}</tbody></table></div></section>
 <section class="limits"><h2>Limits of this scan</h2><ul>{limits}</ul></section>
 <footer><span>CrossGrid · local static analysis · no files changed</span><span>Review each finding before changing code or CI.</span></footer></main>

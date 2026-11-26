@@ -4,6 +4,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from typing import TextIO
 
 from . import __version__
 from .scanner import (
@@ -14,6 +15,17 @@ from .scanner import (
     scan_project,
     _write_report,
 )
+
+
+def _print_message(message: str, file: TextIO | None = None) -> None:
+    stream = sys.stdout if file is None else file
+    try:
+        print(message, file=stream)
+    except UnicodeEncodeError:
+        encoding = stream.encoding or "ascii"
+        print(
+            message.encode(encoding, "backslashreplace").decode(encoding), file=stream
+        )
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -132,12 +144,12 @@ def run(args: argparse.Namespace) -> int:
                 content,
                 overwrite=bool(getattr(args, "overwrite", False)),
             )
-        print(_text(report))
+        _print_message(_text(report))
         if args.html:
-            print(f"HTML report: {args.html}")
+            _print_message(f"HTML report: {args.html}")
         return report_exit_code(report, args.fail_on)
     except (OSError, RuntimeError, ValueError) as exc:
-        print(f"crossgrid: {exc}", file=sys.stderr)
+        _print_message(f"crossgrid: {exc}", file=sys.stderr)
         return 2
 
 
