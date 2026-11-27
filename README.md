@@ -1,5 +1,7 @@
 # CrossGrid
 
+<p align="center"><img src="assets/crossgrid-icon.svg" alt="CrossGrid project icon" width="112"></p>
+
 [![GitHub Actions Tests](https://github.com/furuilon/crossgrid/actions/workflows/tests.yml/badge.svg?branch=main&event=push)](https://github.com/furuilon/crossgrid/actions/workflows/tests.yml)
 
 CrossGrid connects four kinds of evidence in a Python repository: operating systems declared in `pyproject.toml` or `setup.cfg`, explicit GitHub Actions test runners, simple platform-related test skips, and a small set of source-level portability signals. Its report answers a narrow question: **does the repository's stated OS scope have visible test-runner evidence, and where should a maintainer review assumptions?**

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">CrossGrid</title>
+  <desc id="desc">A matrix of operating-system test rows with a checked cell.</desc>
+  <rect width="128" height="128" rx="28" fill="#14372D"/>
+  <rect x="24" y="25" width="80" height="78" rx="13" fill="#1E4D3F" stroke="#61AD8F" stroke-width="4"/>
+  <path d="M51 27v75M77 27v75M26 51h76M26 77h76" stroke="#61AD8F" stroke-width="3.5" opacity=".8"/>
+  <rect x="30" y="31" width="16" height="15" rx="4" fill="#99E8C5"/>
+  <rect x="56" y="56" width="16" height="16" rx="4" fill="#99E8C5"/>
+  <rect x="81" y="81" width="19" height="19" rx="5" fill="#F7D37A"/>
+  <path d="m85 90 3.5 3.5 7-7" fill="none" stroke="#223524" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

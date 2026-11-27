@@ -1,5 +1,7 @@
 # CrossGrid
 
+<p align="center"><img src="assets/crossgrid-icon.svg" alt="CrossGrid 系统支持矩阵标识" width="112"></p>
+
 [![GitHub Actions Tests](https://github.com/furuilon/crossgrid/actions/workflows/tests.yml/badge.svg?branch=main&event=push)](https://github.com/furuilon/crossgrid/actions/workflows/tests.yml)
 
 CrossGrid 将 Python 仓库里的四类证据放在一起查看：`pyproject.toml` 或 `setup.cfg` 声明的操作系统、GitHub Actions 明确写出的测试 runner、简单的平台相关测试跳过条件，以及少量源码可移植性线索。报告回答一个有限问题：**仓库声明支持的系统是否有可见的测试 runner 证据，哪些代码假设值得维护者检查？**
