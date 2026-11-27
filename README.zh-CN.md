@@ -56,7 +56,7 @@ crossgrid . --platform windows --platform linux
 - `CG801`：识别简单的平台相关 `skipif`/`skipUnless` 标记。
 - `CG901`：声明支持的 OS 没有发现明确的 Actions 测试 runner。
 - `CG902–905`：workflow、metadata 或源码无法分析；动态 classifiers 会标为未解析，构建脚本不会执行。
-- `CG906`：runner matrix 超出分析范围或包含无法映射的 OS 标签；相关平台覆盖标为未知，不作为 `CG901` 缺少 runner 的证据。
+- `CG906`：测试 runner 的 matrix、表达式、group 映射或标签导致部分 OS 覆盖未知。
 
 规则有限且不完整。每条报告都会带有置信度、源码位置和判断依据。
 
@@ -85,7 +85,7 @@ CrossGrid 不是安全沙箱；它假设扫描期间没有其他进程并发替�
 ### Workflow 与 runner 范围
 
 - 不解析复杂或派生 YAML 表达式、可复用 workflow 的继承、GitLab/CircleCI、自定义 marker 求值、第三方依赖 wheel 兼容性，也不会在其他 OS 上实际运行项目。
-- 只有 `runs-on` 直接使用 `${{ matrix.os }}` 或 `${{ matrix['os'] }}` 时才计算 matrix runner；支持标量 `exclude`/`include`。超过 256 种组合、含非标量维度或无法映射 OS 标签的 matrix 会产生 `CG906`，并将相关平台标为“未知”；不会把分析器上限或未知 runner 误报成确定的缺少 runner (`CG901`)。
+- 只有 `runs-on` 直接使用 `${{ matrix.os }}` 或 `${{ matrix['os'] }}` 时才计算 matrix runner。支持标量 `exclude` 和 `include`，组合上限为 256。超出范围的 matrix、其他测试 runner 表达式、runner group 映射和无法识别 OS 的标签会产生 `CG906`，把尚未确认的 OS 覆盖标为未知。`[self-hosted, windows]` 这样的标签列表仍提供 Windows 覆盖证据。
 - 测试任务的判断依赖完整单词 job/step 名称，或可识别的直接测试命令，例如 `python -m`、`py -3.x -m`、`env VAR=value`、简单的 `coverage run -m`、`uv`/`poetry`/`pipenv run`。`tox`/`nox` 只有在显式选择的环境或 session 名称带有 `test`/`unit` 标记时才计入。
 - 无法解析的默认 `tox`/`nox`、list/config 检查（包括 `tox config -e ...`）、仅 lint、`tox --notest`/仅打包、devenv、help/version、pytest 仅收集、安装、echo 和仅提及测试工具都不计入。命令文本只能提示可能执行了测试，不能证明执行或通过。
 - 通用 POSIX/Unix classifier 不会自动推断成 Linux 或 macOS 支持声明。

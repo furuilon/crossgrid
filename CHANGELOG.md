@@ -2,6 +2,7 @@
 
 ## 0.2.1 — development snapshot (unreleased)
 
+- Keep coverage unknown when a test job selects its runner through an unsupported expression, group mapping or labels without a recognizable OS. Preserve coverage from recognizable runner labels.
 - Use Unicode code-point columns in SARIF and keep string separators on the correct source line.
 - Distinguish package-relative imports from platform modules and handle redirected console output.
 - Include localized guides in source archives and check the installed distributions in CI.

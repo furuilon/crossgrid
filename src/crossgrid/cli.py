@@ -78,7 +78,7 @@ def _text(report: dict) -> str:
     ]
     if summary.get("test_ci_unknown"):
         lines.append(
-            "Some test-runner matrices were not analyzed; affected OS coverage is unknown (CG906)."
+            "Some test runner OS labels could not be determined (CG906)."
         )
     if report["platforms"]:
         for row in report["platforms"]:
@@ -89,7 +89,7 @@ def _text(report: dict) -> str:
             status = {
                 "covered": "test runner found",
                 "missing": "no test runner found",
-                "unknown": "coverage unknown; matrix not analyzed",
+                "unknown": "coverage unknown; runner not analyzed",
             }[coverage]
             lines.append(
                 f"  {row['platform']:8} {status}; {row['platform_skip_count']} platform-related skip marker(s)"

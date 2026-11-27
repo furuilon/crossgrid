@@ -26,7 +26,7 @@
 
 ## Risks
 
-Test-job detection and OS label normalization are heuristic. Nearby guards are not control-flow proof. Static rules can miss dynamic behavior and create false positives. Only explicit GitHub Actions runners are understood. Matrices above the documented analysis bound, with unsupported values, or with unrecognized OS labels are reported as unknown rather than treated as full coverage or confirmed gaps.
+Test-job detection and OS label normalization are heuristic. Nearby guards are not control-flow proof. Static rules can miss dynamic behavior and create false positives. Only explicit GitHub Actions runners and direct supported `matrix.os` lookups can confirm OS coverage. Unsupported matrices, other test-runner expressions, runner group mappings and labels without a recognizable OS leave unconfirmed coverage unknown.
 
 ## Maintenance
 

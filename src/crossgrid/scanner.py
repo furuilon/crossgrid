@@ -1082,13 +1082,21 @@ def _scan_workflows(
             strategy = job.get("strategy", {})
             matrix = strategy.get("matrix", {}) if isinstance(strategy, dict) else {}
             runs_on = job.get("runs-on")
-            matrix_unknown_reason = None
-            if _runs_on_uses_matrix_os(runs_on):
-                raw_values, matrix_unknown_reason = _matrix_os_values(matrix)
+            uses_matrix_os = _runs_on_uses_matrix_os(runs_on)
+            runner_unknown_reason = None
+            if uses_matrix_os:
+                raw_values, runner_unknown_reason = _matrix_os_values(matrix)
             else:
-                raw_values = [
-                    value for value in _runner_values(runs_on) if "${{" not in value
-                ]
+                candidates = _runner_values(runs_on)
+                raw_values = [value for value in candidates if "${{" not in value]
+                if test_job and isinstance(runs_on, dict):
+                    runner_unknown_reason = (
+                        "runner group and label mappings are outside the analysis scope"
+                    )
+                elif test_job and len(raw_values) != len(candidates):
+                    runner_unknown_reason = (
+                        "runs-on depends on an expression other than a direct matrix.os lookup"
+                    )
             # Matrix OS labels count only when runs-on actually depends on matrix.os.
             unique = sorted(set(raw_values))
             platforms = sorted(
@@ -1097,40 +1105,18 @@ def _scan_workflows(
                 else set()
             )
             if (
-                _runs_on_uses_matrix_os(runs_on)
-                and matrix_unknown_reason is None
+                uses_matrix_os
+                and runner_unknown_reason is None
                 and any(not _platforms_from_runner(value) for value in unique)
             ):
-                matrix_unknown_reason = (
+                runner_unknown_reason = (
                     "matrix.os contains runner labels that do not map to a supported OS"
                 )
-            if not unique:
-                if matrix_unknown_reason:
-                    findings.append(
-                        Finding(
-                            "CG906",
-                            "warning",
-                            "medium",
-                            relative,
-                            1,
-                            1,
-                            str(job_id),
-                            "The matrix runner could not be mapped to explicit OS labels.",
-                            matrix_unknown_reason,
-                        )
-                    )
-                    runners.append(
-                        {
-                            "workflow": relative,
-                            "job": str(job_id),
-                            "test_evidence": test_job,
-                            "runners": [],
-                            "platforms": [],
-                            "unknown_platforms": True,
-                        }
-                    )
+            if test_job and unique and not platforms and not runner_unknown_reason:
+                runner_unknown_reason = "runs-on labels do not identify a recognized OS"
+            if not unique and not runner_unknown_reason:
                 continue
-            if matrix_unknown_reason:
+            if runner_unknown_reason:
                 findings.append(
                     Finding(
                         "CG906",
@@ -1140,8 +1126,8 @@ def _scan_workflows(
                         1,
                         1,
                         str(job_id),
-                        "The matrix runner could not be mapped to explicit OS labels.",
-                        matrix_unknown_reason,
+                        "The runner could not be fully mapped to explicit OS labels.",
+                        runner_unknown_reason,
                     )
                 )
             runner = {
@@ -1150,7 +1136,7 @@ def _scan_workflows(
                 "test_evidence": test_job,
                 "runners": unique,
                 "platforms": platforms,
-                "unknown_platforms": bool(matrix_unknown_reason),
+                "unknown_platforms": bool(runner_unknown_reason),
             }
             runners.append(runner)
             if test_job:
@@ -1744,7 +1730,7 @@ def scan_project(
     declared, metadata_findings = _read_project_platforms(root, _input_paths)
     runners, ci_platforms, workflow_findings = _scan_workflows(root, _input_paths)
     target_platforms = set(supported_override) if supported_override else declared
-    has_unknown_test_matrix = any(
+    has_unknown_test_runner = any(
         row.get("unknown_platforms") and row["test_evidence"] for row in runners
     )
     scope_source = (
@@ -1786,7 +1772,7 @@ def scan_project(
                 "Other CI providers and dynamically inherited workflows are not analyzed.",
             )
         )
-    elif not ci_platforms and not has_unknown_test_matrix:
+    elif not ci_platforms and not has_unknown_test_runner:
         findings.append(
             Finding(
                 "CG902",
@@ -1877,7 +1863,7 @@ def scan_project(
         "notes": sum(item.severity == "note" for item in findings),
         "declared_platforms": sorted(declared),
         "test_ci_platforms": sorted(ci_platforms),
-        "test_ci_unknown": has_unknown_test_matrix,
+        "test_ci_unknown": has_unknown_test_runner,
     }
     return {
         "schema_version": 1,
@@ -1892,7 +1878,7 @@ def scan_project(
         "limits": [
             "Static heuristics do not prove portability or replace real OS test execution.",
             "Only explicit GitHub Actions runner and simple Python marker patterns are counted.",
-            "Oversized or non-scalar matrix runners are marked unknown; they do not produce per-OS missing-runner findings.",
+            "Unsupported test runner expressions, group mappings, matrices or labels leave unconfirmed OS coverage unknown.",
             "Dynamic imports, shell expansion, reusable workflow inheritance, third-party CI, and package wheel availability may be missed.",
             "An explicit encoding or nearby platform guard can still be incorrect.",
         ],
@@ -1998,7 +1984,7 @@ def render_html(report: dict) -> str:
         coverage_labels = {
             "covered": ("covered", "TEST CI FOUND"),
             "missing": ("gap", "NO TEST RUNNER FOUND"),
-            "unknown": ("unknown", "MATRIX NOT ANALYZED"),
+            "unknown": ("unknown", "RUNNER NOT ANALYZED"),
         }
         status_class, status_label = coverage_labels[coverage_status]
         job_names = [f"{job['workflow']} · {job['job']}" for job in row["test_jobs"]]

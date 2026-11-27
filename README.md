@@ -58,7 +58,7 @@ Existing report paths are refused by default. Add `--overwrite` only after check
 | CG801 | A simple platform-related `skipif`/`skipUnless` marker |
 | CG901 | Declared target OS has no recognized explicit test-like Actions runner |
 | CG902–905 | Workflow, metadata or source file could not be analyzed; dynamic classifiers are reported as unresolved and build scripts are not executed |
-| CG906 | Runner matrix exceeds the analysis scope or contains OS labels that cannot be mapped; affected coverage is unknown rather than a confirmed missing runner |
+| CG906 | A test runner's matrix, expression, group mapping or labels leave OS coverage unknown |
 
 The rules are conservative and incomplete. Every finding includes confidence, source location and the evidence used.
 
@@ -86,7 +86,7 @@ Static `setup.cfg` reading follows setuptools' [declarative configuration docume
 ### Workflow and runner scope
 
 - Derived or complex YAML expressions, reusable workflow inheritance, GitLab/CircleCI, custom marker evaluation, third-party dependency wheel support, and actual execution on other operating systems are outside the current scope.
-- Matrix runners are counted only when `runs-on` directly uses `${{ matrix.os }}` or `${{ matrix['os'] }}`; scalar `exclude` and `include` are applied. Matrices with more than 256 combinations, non-scalar dimensions, or OS labels that cannot be mapped produce `CG906` and unknown coverage for affected OS targets, not a `CG901` missing-runner conclusion.
+- Matrix runners are counted only when `runs-on` directly uses `${{ matrix.os }}` or `${{ matrix['os'] }}`. Scalar `exclude` and `include` are applied, with a limit of 256 combinations. Unsupported matrices, other test-runner expressions, runner group mappings and labels without a recognizable OS emit `CG906` and leave unconfirmed OS coverage unknown. A label list such as `[self-hosted, windows]` still provides Windows coverage.
 - Test jobs are inferred from whole-word job/step labels or recognized direct invocations such as `python -m`, `py -3.x -m`, `env VAR=value`, simple `coverage run -m`, and `uv`/`poetry`/`pipenv run`. `tox`/`nox` count only when an explicitly selected environment or session name contains a `test`/`unit` marker.
 - Opaque default `tox`/`nox` runs, list/config inspection (including `tox config -e ...`), lint-only selections, `tox --notest`/package-only, devenv, help/version, pytest collection-only, install, echo, and mere mentions of test tools do not count. Command-text heuristics suggest that tests may run; they do not prove that tests ran or passed.
 - Generic POSIX/Unix classifiers are not treated as Linux or macOS support declarations.

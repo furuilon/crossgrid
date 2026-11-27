@@ -294,11 +294,11 @@ jobs:
         rule_ids = {item["rule_id"] for item in report["findings"]}
         self.assertIn("CG906", rule_ids)
         self.assertNotIn("CG901", rule_ids)
-        self.assertIn("MATRIX NOT ANALYZED", render_html(report))
+        self.assertIn("RUNNER NOT ANALYZED", render_html(report))
         from crossgrid.cli import _text
 
         text_report = _text(report)
-        self.assertIn("coverage unknown; matrix not analyzed", text_report)
+        self.assertIn("coverage unknown; runner not analyzed", text_report)
         self.assertNotIn("no test runner found", text_report)
 
         from crossgrid.cli import run
@@ -327,7 +327,7 @@ jobs:
         json_rule_ids = {item["rule_id"] for item in json_report["findings"]}
         self.assertIn("CG906", json_rule_ids)
         self.assertNotIn("CG901", json_rule_ids)
-        self.assertIn("coverage unknown; matrix not analyzed", cli_output.getvalue())
+        self.assertIn("coverage unknown; runner not analyzed", cli_output.getvalue())
 
     def test_unrecognized_matrix_runner_labels_remain_unknown(self) -> None:
         self.write(
@@ -383,6 +383,69 @@ jobs:
             self.root, supported_override=["linux", "windows", "macos"]
         )
         self.assertEqual(report["summary"]["test_ci_platforms"], [])
+        self.assertEqual(
+            {row["test_ci_status"] for row in report["platforms"]}, {"unknown"}
+        )
+        self.assertIn("CG906", {item["rule_id"] for item in report["findings"]})
+
+    def test_opaque_runner_does_not_cancel_known_platform_coverage(self) -> None:
+        self.write(
+            ".github/workflows/tests.yml",
+            """
+jobs:
+  linux-test:
+    runs-on: ubuntu-latest
+    steps:
+      - run: pytest
+  windows-test:
+    runs-on: [self-hosted, windows]
+    steps:
+      - run: pytest
+  self-hosted-test:
+    runs-on: self-hosted
+    steps:
+      - run: pytest
+  custom-test:
+    runs-on: private-build-cluster
+    steps:
+      - run: pytest
+  input-test:
+    runs-on: ${{ inputs.runner }}
+    steps:
+      - run: pytest
+  group-test:
+    runs-on:
+      group: test-runners
+      labels: ${{ vars.TEST_RUNNER_LABEL }}
+    steps:
+      - run: pytest
+""",
+        )
+        report = scan_project(
+            self.root, supported_override=["linux", "windows", "macos"]
+        )
+        rows = {row["platform"]: row for row in report["platforms"]}
+        self.assertEqual(rows["linux"]["test_ci_status"], "covered")
+        self.assertEqual(rows["windows"]["test_ci_status"], "covered")
+        self.assertEqual(rows["macos"]["test_ci_status"], "unknown")
+        self.assertEqual(
+            set(rows["macos"]["unknown_test_jobs"]),
+            {
+                ".github/workflows/tests.yml · custom-test",
+                ".github/workflows/tests.yml · group-test",
+                ".github/workflows/tests.yml · input-test",
+                ".github/workflows/tests.yml · self-hosted-test",
+            },
+        )
+        self.assertEqual(
+            {
+                item["subject"]
+                for item in report["findings"]
+                if item["rule_id"] == "CG906"
+            },
+            {"custom-test", "group-test", "input-test", "self-hosted-test"},
+        )
+        self.assertNotIn("CG901", {item["rule_id"] for item in report["findings"]})
 
     def test_generic_posix_classifier_does_not_infer_linux_and_macos(self) -> None:
         self.write(
